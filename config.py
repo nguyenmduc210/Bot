@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlparse
 
-BOT_TOKEN = "8308742815:AAGiNz1UP14N46LPivR2Nd6ttBBqaxIDm8I"
+BOT_TOKEN = ""
 TELEGRAM_LOG_CHAT_ID = -1003063868508
 TELEGRAM_LOG_THREAD_ID = ""
 YTDLP_IGNORE_CONFIG = False
@@ -141,9 +141,9 @@ class Settings:
 
 @lru_cache(maxsize=1)
 def load_settings() -> Settings:
-    bot_token = BOT_TOKEN.strip() or os.getenv("BOT_TOKEN", "").strip()
+    bot_token = os.getenv("BOT_TOKEN", "").strip() or BOT_TOKEN.strip()
     if not bot_token:
-        raise RuntimeError("Thiếu BOT_TOKEN trong config.py. Dán token trực tiếp vào biến BOT_TOKEN rồi chạy lại.")
+        raise RuntimeError("Thiếu BOT_TOKEN. Đặt biến môi trường BOT_TOKEN rồi chạy lại.")
 
     raw_webhook_url = _optional_str("WEBHOOK_URL")
     if not raw_webhook_url:
