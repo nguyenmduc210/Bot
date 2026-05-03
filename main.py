@@ -10,7 +10,16 @@ from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandle
 
 from config import load_settings
 from handlers.callbacks import handle_button
-from handlers.commands import delcookie_command, help_command, login_command, mycookie_command, start, stats_command
+from handlers.commands import (
+    delcookie_command,
+    help_command,
+    history_command,
+    login_command,
+    mycookie_command,
+    settings_command,
+    start,
+    stats_command,
+)
 from handlers.messages import handle_document, handle_message
 from logging_setup import log_extra, setup_logging
 from providers import build_providers
@@ -18,11 +27,13 @@ from services.container import AppServices
 from services.cookie_store import CookieStore
 from services.download_service import DownloadService
 from services.http_client import AsyncHTTPClient
+from services.job_store import JobStore
 from services.media_sender import MediaSender
 from services.rate_limiter import RateLimiter
 from services.session_store import SessionStore
 from services.stats_store import StatsStore
 from services.telegram_log_service import TelegramLogService
+from services.user_profile_store import UserProfileStore
 
 
 logger = logging.getLogger(__name__)
@@ -61,6 +72,8 @@ def build_services() -> AppServices:
     session_store = SessionStore(settings.sqlite_path, settings.session_ttl_seconds)
     cookie_store = CookieStore(settings.sqlite_path, settings.cookies_dir)
     stats_store = StatsStore(settings.sqlite_path)
+    user_profile_store = UserProfileStore(settings.sqlite_path)
+    job_store = JobStore(settings.sqlite_path)
     rate_limiter = RateLimiter(settings.rate_limit_seconds)
     download_service = DownloadService(
         http_client,
@@ -81,6 +94,8 @@ def build_services() -> AppServices:
         session_store=session_store,
         cookie_store=cookie_store,
         stats_store=stats_store,
+        user_profile_store=user_profile_store,
+        job_store=job_store,
         rate_limiter=rate_limiter,
         http_client=http_client,
         download_service=download_service,
@@ -103,6 +118,8 @@ def build_application(services: AppServices):
     application.add_error_handler(error_handler)
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("settings", settings_command))
+    application.add_handler(CommandHandler("history", history_command))
     application.add_handler(CommandHandler("stats", stats_command))
     application.add_handler(CommandHandler("mycookie", mycookie_command))
     application.add_handler(CommandHandler("login", login_command))

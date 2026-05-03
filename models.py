@@ -217,6 +217,37 @@ class StatsSnapshot:
     unique_users: int
 
 
+@dataclass(slots=True)
+class UserProfile:
+    user_id: int
+    display_name: str
+    preferred_output: str
+    last_platform: str | None
+    last_action: str | None
+    request_count: int
+    successful_downloads: int
+    failed_downloads: int
+    first_seen_at: str
+    last_seen_at: str
+
+
+@dataclass(slots=True)
+class JobRecord:
+    job_id: str
+    user_id: int
+    platform: str
+    title: str
+    source_url: str
+    action: str | None
+    status: str
+    bytes_sent: int
+    error_code: str | None
+    error_message: str | None
+    created_at: str
+    updated_at: str
+    completed_at: str | None
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
